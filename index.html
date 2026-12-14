@@ -29,8 +29,14 @@ button{font:inherit;cursor:pointer}input,textarea,select{font:inherit}
 .logo{font-weight:900;font-size:30px;color:var(--blue);letter-spacing:-1px}.logo span{color:var(--ink)}
 /* auth */
 #auth{max-width:460px;margin:0 auto;padding:28px 20px}
-#auth h1{font-size:40px;margin:14px 0 4px}#auth .tag{color:var(--mut);margin-bottom:22px}
-#auth input{width:100%;padding:13px;border:1px solid #cfd9de;border-radius:10px;margin:6px 0}
+#auth h1{font-size:36px;margin:18px 0 4px}#auth .tag{color:var(--mut);margin-bottom:18px;line-height:1.5}
+#auth input{width:100%;padding:13px;border:1px solid #cfd9de;border-radius:10px;margin:5px 0 11px}
+#auth [hidden]{display:none!important}
+.authTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e8f4ff;border:1px solid #cfeaff;border-radius:999px;padding:4px;margin-top:20px}
+.authTabs button{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:11px 14px;font-weight:800}
+.authTabs button.on{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(0,166,255,.28)}
+.fieldLabel{display:block;font-size:14px;font-weight:800;margin-top:4px}
+.authHelp{text-align:center;margin-top:12px}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:700}
 .btn:hover{background:var(--blue2)}.btn.ghost{background:#fff;color:var(--blue);border:1px solid #cfd9de}
 .btn.small{padding:6px 14px;font-size:14px}.btn:disabled{opacity:.5}
@@ -92,22 +98,33 @@ nav.bottom a.on{color:var(--blue)}nav.bottom .badge{left:56%}}
 
 <div id="auth">
   <div class="logo">S⚡<span>Shot</span></div>
-  <h1>Suara Indonesia</h1>
-  <div class="tag">Tempat orang Indonesia bercerita, berdiskusi, dan didengar. Posting, video, Space suara langsung, Studio Kreator, Langganan, dan Premium.</div>
-  <input id="authName" placeholder="Nama tampilan (untuk daftar baru)">
-  <input id="authUser" placeholder="Username" autocapitalize="none" autocorrect="off" spellcheck="false">
-  <input id="authEmail" type="email" placeholder="Email aktif (wajib untuk daftar)" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email">
-  <input id="authPass" type="password" placeholder="Kata sandi">
-  <div class="err" id="authErr"></div>
-  <p class="note" id="emailStatus"></p>
-  <button class="btn" id="btnLogin" style="width:100%">Masuk</button>
-  <div style="height:10px"></div>
-  <button class="btn ghost" id="btnReg" style="width:100%">Buat akun baru — gratis, dapat 200 coin</button>
-  <div class="row" style="justify-content:center;gap:8px;margin-top:10px">
-    <button class="btn ghost small" id="btnForgot">Lupa kata sandi?</button>
-    <button class="btn ghost small" id="btnResend">Kirim ulang email verifikasi</button>
+  <div class="authTabs" role="tablist" aria-label="Masuk atau daftar">
+    <button type="button" id="tabLogin" class="on" role="tab" aria-selected="true">Masuk</button>
+    <button type="button" id="tabReg" role="tab" aria-selected="false">Daftar</button>
   </div>
-  <p class="note">Username dan kata sandi yang sama bisa dipakai masuk di HP lain. Sekali masuk, kamu tetap masuk sampai menekan Keluar.</p>
+  <h1 id="authTitle">Masuk ke Shot</h1>
+  <div class="tag" id="authSub">Sudah punya akun? Isi username, email, dan kata sandimu.</div>
+
+  <div id="wrapName" hidden>
+    <label class="fieldLabel" for="authName">Nama tampilan</label>
+    <input id="authName" placeholder="Nama yang dilihat pengguna lain" autocomplete="name">
+  </div>
+  <label class="fieldLabel" for="authUser">Username</label>
+  <input id="authUser" placeholder="Username kamu" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+  <label class="fieldLabel" id="authEmailLabel" for="authEmail">Email</label>
+  <input id="authEmail" type="email" placeholder="Email yang terdaftar" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email">
+  <label class="fieldLabel" for="authPass">Kata sandi</label>
+  <input id="authPass" type="password" placeholder="Kata sandi kamu" autocomplete="current-password">
+
+  <div class="err" id="authErr" aria-live="polite"></div>
+  <p class="note" id="emailStatus" hidden></p>
+  <button class="btn" id="btnLogin" style="width:100%">Masuk</button>
+  <button class="btn" id="btnReg" style="width:100%" hidden>Daftar sekarang — gratis, dapat 200 coin</button>
+  <div class="authHelp" id="wrapForgot">
+    <button class="btn ghost small" id="btnForgot">Lupa kata sandi?</button>
+  </div>
+  <p class="note" id="loginNote">Belum punya akun? Ketuk tab <b>Daftar</b> di atas. Sekali masuk, kamu tetap masuk sampai menekan Keluar.</p>
+  <p class="note" id="regNote" hidden>Sudah punya akun? Ketuk tab <b>Masuk</b> di atas.</p>
   <p class="note" id="connStat">Menghubungkan ke server…</p>
 </div>
 
@@ -278,7 +295,7 @@ function fbAuth(){
    _fbAuth=firebase.auth();return _fbAuth;});}
 function fbErrMsg(e){
  var c=(e&&e.code)||"";
- if(c==="auth/email-already-in-use")return "Email sudah terdaftar. Masuk saja, atau kirim ulang verifikasi.";
+ if(c==="auth/email-already-in-use")return "Email sudah terdaftar. Ketuk tab Masuk untuk masuk.";
  if(c==="auth/invalid-email")return "Format email salah.";
  if(c==="auth/weak-password")return "Kata sandi minimal 6 karakter.";
  if(c==="auth/user-not-found"||c==="auth/wrong-password"||c==="auth/invalid-credential")return "Email atau kata sandi salah.";
@@ -287,6 +304,39 @@ function fbErrMsg(e){
  return "Gagal: "+((e&&e.message)||e);}
 function paintEmailStatus(){var el=$("emailStatus");if(el)el.textContent=emailStatusText()}
 paintEmailStatus();
+/* ===== Masuk dan Daftar dipisah jelas ===== */
+var authMode="login";
+function setAuthMode(mode,keepMsg){
+ authMode=mode==="register"?"register":"login";
+ var reg=authMode==="register";
+ $("tabLogin").classList.toggle("on",!reg);
+ $("tabReg").classList.toggle("on",reg);
+ $("tabLogin").setAttribute("aria-selected",String(!reg));
+ $("tabReg").setAttribute("aria-selected",String(reg));
+ $("authTitle").textContent=reg?"Buat akun Shot":"Masuk ke Shot";
+ $("authSub").textContent=reg
+  ?"Belum punya akun? Isi data di bawah, lalu verifikasi emailmu."
+  :"Sudah punya akun? Isi username, email, dan kata sandimu.";
+ $("wrapName").hidden=!reg;
+ $("btnLogin").hidden=reg;
+ $("btnReg").hidden=!reg;
+ $("wrapForgot").hidden=reg;
+ $("emailStatus").hidden=!reg;
+ $("loginNote").hidden=reg;
+ $("regNote").hidden=!reg;
+ $("authUser").placeholder=reg?"Buat username, mis. heri62":"Username kamu";
+ $("authEmailLabel").textContent=reg?"Email aktif":"Email";
+ $("authEmail").placeholder=reg?"nama@gmail.com":"Email yang terdaftar";
+ $("authPass").placeholder=reg?"Buat kata sandi, minimal 6 karakter":"Kata sandi kamu";
+ $("authPass").autocomplete=reg?"new-password":"current-password";
+ if(!keepMsg){$("authErr").style.color="";$("authErr").textContent=""}
+}
+$("tabLogin").onclick=function(){setAuthMode("login")};
+$("tabReg").onclick=function(){setAuthMode("register")};
+["authName","authUser","authEmail","authPass"].forEach(function(id){
+ $(id).addEventListener("keydown",function(e){
+  if(e.key==="Enter")$(authMode==="register"?"btnReg":"btnLogin").click();});});
+setAuthMode(/(?:#|[?&]mode=)daftar\b/.test(location.hash+location.search)?"register":"login");
 function createShotAcct(user,pass,name,email,emailVerified){
  var seed=_hex(crypto.getRandomValues(new Uint8Array(32)));
  return encSeed(seed,pass,user).then(function(rec){
@@ -297,6 +347,7 @@ function createShotAcct(user,pass,name,email,emailVerified){
    .then(function(){return startSession(user,seed,name,{email:email,emailVerified:emailVerified})});});});}
 $("btnForgot").onclick=function(){
  var email=$("authEmail").value.trim().toLowerCase();
+ $("authErr").style.color="";
  if(!validEmail(email))return $("authErr").textContent="Isi email yang benar dulu untuk lupa kata sandi.";
  if(!fbReady())return $("authErr").textContent="Verifikasi email belum diaktifkan pemilik, jadi reset kata sandi lewat email belum bisa. Hubungi pemilik Shot.";
  $("authErr").textContent="Mengirim email reset kata sandi…";
@@ -304,30 +355,18 @@ $("btnForgot").onclick=function(){
  .then(function(){$("authErr").style.color="#067647";
    $("authErr").textContent="📧 Email reset kata sandi terkirim ke "+email+". Buka emailmu dan ikuti tautannya.";})
  .catch(function(e){$("authErr").style.color="";$("authErr").textContent=fbErrMsg(e)});};
-$("btnResend").onclick=function(){
- var email=$("authEmail").value.trim().toLowerCase(),pass=$("authPass").value;
- if(!fbReady())return $("authErr").textContent="Verifikasi email belum diaktifkan pemilik, jadi belum ada email verifikasi yang bisa dikirim ulang.";
- if(!validEmail(email)||!pass)return $("authErr").textContent="Isi email dan kata sandi dulu untuk kirim ulang verifikasi.";
- $("authErr").textContent="Mengirim ulang email verifikasi…";
- fbAuth().then(function(auth){return auth.signInWithEmailAndPassword(email,pass)})
- .then(function(cred){
-   if(cred.user.emailVerified){$("authErr").style.color="#067647";
-     $("authErr").textContent="✅ Emailmu sudah terverifikasi. Silakan masuk.";return}
-   return cred.user.sendEmailVerification().then(function(){
-     $("authErr").style.color="#067647";
-     $("authErr").textContent="📧 Email verifikasi terkirim ulang ke "+email+". Buka emailmu dan ketuk tautannya.";});})
- .catch(function(e){$("authErr").style.color="";$("authErr").textContent=fbErrMsg(e)});};
 $("btnReg").onclick=function(){
  var user=$("authUser").value.trim().toLowerCase(),pass=$("authPass").value,
      name=$("authName").value.trim(),email=$("authEmail").value.trim().toLowerCase();
  $("authErr").style.color="";
+ if(!name)return $("authErr").textContent="Isi nama tampilan dulu.";
  if(!/^[a-z0-9_]{3,20}$/.test(user))return $("authErr").textContent="Username 3–20 huruf kecil/angka/garis bawah.";
  if(!validEmail(email))return $("authErr").textContent="Email wajib diisi dengan format yang benar, mis. nama@gmail.com.";
  if(pass.length<6)return $("authErr").textContent="Kata sandi minimal 6 karakter.";
- if(!name)return $("authErr").textContent="Isi nama tampilan dulu.";
  $("authErr").textContent="Membuat akun…";
  fetchAcct(user).then(function(ex){
-  if(ex){$("authErr").textContent="Username sudah dipakai. Masuk saja.";return}
+  if(ex){setAuthMode("login",true);
+   $("authErr").textContent="Username sudah dipakai. Silakan masuk dengan akun itu.";return}
   if(fbReady()){
    /* jalur resmi: Firebase kirim email verifikasi, akun Shot
       belum dibuat/aktif sebelum email terverifikasi */
@@ -338,6 +377,7 @@ $("btnReg").onclick=function(){
      .then(function(){return fbAuth()}).then(function(auth){return auth.signOut()});})
    .then(function(){
      lsSet("shot_pending_"+user,{name:name,email:email});
+     setAuthMode("login",true);
      $("authErr").style.color="#067647";
      $("authErr").textContent="📧 Email verifikasi terkirim ke "+email+
       ". Buka emailmu, ketuk tautan verifikasi, lalu kembali ke sini dan tekan Masuk. Akunmu belum aktif sebelum email terverifikasi.";})
@@ -353,15 +393,14 @@ $("btnLogin").onclick=function(){
  $("authErr").style.color="";
  if(!user||!pass)return $("authErr").textContent="Isi username dan kata sandi.";
  $("authErr").textContent="Menghubungkan ke server…";
- function shotLogin(emailVerified){
+ function shotLogin(emailVerified,displayName){
   return fetchAcct(user).then(function(rec){
    if(!rec){
     if(emailVerified){
      var pend=lsGet("shot_pending_"+user,{});
-     var nm=name||pend.name;
-     if(!nm){$("authErr").textContent="Email terverifikasi ✅. Isi nama tampilan lalu tekan Masuk lagi untuk mengaktifkan akun.";return}
+     var nm=displayName||pend.name||name||user;
      return createShotAcct(user,pass,nm,email,true);}
-    $("authErr").textContent="Akun tidak ditemukan. Daftar dulu.";return}
+    $("authErr").textContent="Akun tidak ditemukan. Ketuk tab Daftar untuk buat akun.";return}
    return decSeed(rec.rec,pass,user).then(function(seed){
      return startSession(user,seed,rec.name,
        {email:email||lsGet("shot_email_"+user,""),
@@ -375,7 +414,7 @@ $("btnLogin").onclick=function(){
     return cred.user.sendEmailVerification().catch(function(){}).then(function(){
      $("authErr").textContent="📧 Emailmu belum terverifikasi. Tautan verifikasi sudah dikirim ulang ke "+email+
       ". Buka emailmu, ketuk tautannya, lalu masuk lagi. Akun belum aktif sebelum terverifikasi.";});}
-   return shotLogin(true);})
+   return shotLogin(true,cred.user.displayName);})
   .catch(function(e){$("authErr").textContent=fbErrMsg(e)});
  }
  if(fbReady()&&!email){
